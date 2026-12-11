@@ -1,1 +1,10 @@
-.vscode
+build/
+captures/
+.sdkref/
+
+# SDK 头文件副本由 scripts/prepare-sdk-headers.ps1 生成，不入库
+third_party/galaxy/inc/
+
+*.user
+*.suo
+.vs/

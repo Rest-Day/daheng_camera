@@ -1,0 +1,20 @@
+camera:
+  serial: ""
+  index: 0
+  pixel_format: Mono8
+  width: 1440
+  height: 1080
+  exposure_us: 8000
+  gain_db: -1
+  trigger: continues
+  buffer_count: 8
+
+capture: 
+  ring_capcacity: 4
+  dq_timeout_ms: 1000
+  frames: 0
+  seconds: 0
+
+output: 
+  dump_dir: captures
+  dump_every: 30
