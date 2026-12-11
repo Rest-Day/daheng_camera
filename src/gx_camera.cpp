@@ -157,10 +157,10 @@ bool GxCamera::applyConfig(const CameraConfig& cfg, std::string* err) {
         if (!setEnumString("PixelFormat", cfg.pixel_format.c_str(), true, err)) return false;
     }
 
-    // 3) ROI：先清偏移再设宽高
+    // 3) ROI：先设偏移再设宽高（未配置偏移时归零，避免残留偏移导致 Width 越界）
     if (cfg.width > 0 && cfg.height > 0) {
-        GXSetIntValue(dev_, "OffsetX", 0);
-        GXSetIntValue(dev_, "OffsetY", 0);
+        GXSetIntValue(dev_, "OffsetX", cfg.offset_x >= 0 ? cfg.offset_x : 0);
+        GXSetIntValue(dev_, "OffsetY", cfg.offset_y >= 0 ? cfg.offset_y : 0);
         std::string detail;
         if (!gxOk(GXSetIntValue(dev_, "Width", cfg.width), "设置 Width", &detail)) {
             if (err) *err = detail + "（先确认该机型支持的 ROI 范围）";
@@ -188,6 +188,22 @@ bool GxCamera::applyConfig(const CameraConfig& cfg, std::string* err) {
         if (!gxOk(GXSetFloatValue(dev_, "Gain", cfg.gain_db), "设置 Gain", &detail)) {
             if (err) *err = detail;
             return false;
+        }
+    }
+
+    // 4.5) Gamma：可选节点，不支持时跳过（1.0 = 线性）
+    if (cfg.gamma >= 0.0) GXSetFloatValue(dev_, "Gamma", cfg.gamma);
+
+    // 4.6) 固定帧率：必须先使能再给值，且要在曝光之后设（曝光过长会钳住帧率上限）
+    if (cfg.frame_rate_enable) {
+        GXSetBoolValue(dev_, "AcquisitionFrameRateEnable", true);
+        if (cfg.frame_rate > 0.0) {
+            std::string detail;
+            if (!gxOk(GXSetFloatValue(dev_, "AcquisitionFrameRate", cfg.frame_rate),
+                      "设置 AcquisitionFrameRate", &detail)) {
+                if (err) *err = detail + "（曝光时间过长会限制帧率上限，先降曝光）";
+                return false;
+            }
         }
     }
 

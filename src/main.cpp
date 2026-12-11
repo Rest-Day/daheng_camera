@@ -67,6 +67,8 @@ void printUsage() {
   --width <n> --height <n>   设置 ROI（默认不改动）
   --exposure <us>        曝光时间，微秒（默认不改动，自动曝光保持设备设置）
   --gain <db>            增益 dB（默认不改动）
+  --gamma <v>            Gamma（默认不改动，1.0 = 线性）
+  --fps <n>              开启固定帧率并设为 n fps（默认不使能）
   --trigger              软触发模式（默认连续采集）
   --frames <n>           采到 n 帧后退出（默认 0 = 一直采到 Ctrl+C）
   --seconds <f>          采够多少秒后退出
@@ -151,6 +153,15 @@ bool parseArgs(int argc, char** argv, Args* a, std::string* err) {
             const char* v = need("--gain");
             if (!v) return false;
             a->app.camera.gain_db = std::atof(v);
+        } else if (k == "--gamma") {
+            const char* v = need("--gamma");
+            if (!v) return false;
+            a->app.camera.gamma = std::atof(v);
+        } else if (k == "--fps") {
+            const char* v = need("--fps");
+            if (!v) return false;
+            a->app.camera.frame_rate_enable = true;
+            a->app.camera.frame_rate = std::atof(v);
         } else if (k == "--trigger") {
             a->app.camera.software_trigger = true;
         } else if (k == "--frames") {

@@ -110,6 +110,10 @@ cmake --build build/cmake
 | `camera.width` / `height` | `CameraConfig::width/height` | 节点 `Width`/`Height`，先清 `OffsetX/Y` |
 | `camera.exposure_us` / `exposure` | `CameraConfig::exposure_us` | `ExposureAuto=Off` → `ExposureTime` |
 | `camera.gain_db` / `gain` | `CameraConfig::gain_db` | `GainAuto=Off` → `Gain` |
+| `camera.gamma` | `CameraConfig::gamma` | 节点 `Gamma`（可选节点，失败不致命） |
+| `camera.offset_x` / `offset_y` | `CameraConfig::offset_x/offset_y` | 节点 `OffsetX`/`OffsetY`；`<0` = 设 ROI 前归零 |
+| `camera.frame_rate_enable` | `CameraConfig::frame_rate_enable` | 节点 `AcquisitionFrameRateEnable`（bool） |
+| `camera.frame_rate` / `fps` | `CameraConfig::frame_rate` | 节点 `AcquisitionFrameRate`；**必须先 enable，且在曝光之后设** |
 | `camera.trigger` / `trigger_mode` | `CameraConfig::software_trigger` | `TriggerMode` + `TriggerSource` |
 | `camera.buffer_count` / `buffers` | `CameraConfig::buffer_count` | `GXSetAcqusitionBufferNumber` |
 | `capture.ring_capacity` / `queue_size` | `CameraConfig::ring_capacity` | `captureLoop()` 的队列容量 |

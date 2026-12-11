@@ -40,9 +40,14 @@ struct CameraConfig {
     int index = 0;             // serial 为空时按序号选
     int width = 0;             // 0 = 保持设备当前值
     int height = 0;
+    int offset_x = -1;         // < 0 = 设 ROI 前归零；>= 0 = 写该偏移
+    int offset_y = -1;
     std::string pixel_format;  // 空 = 保持设备当前值，如 Mono8 / BayerRG8 / RGB8
     double exposure_us = -1.0; // < 0 = 不修改
     double gain_db = -1.0;     // < 0 = 不修改
+    double gamma = -1.0;       // < 0 = 不修改（1.0 = 线性）
+    bool frame_rate_enable = false;  // true = 使能固定帧率
+    double frame_rate = 0.0;   // <= 0 = 不修改；单位 fps
     bool software_trigger = false;  // true = 软触发模式（默认连续）
     int buffer_count = 8;      // 采集 buffer 数
     int ring_capacity = 4;     // 输出队列长度（超出丢最旧）

@@ -1,11 +1,16 @@
 camera:
-  serial: "" 
+  serial: ""
   index: 0
   pixel_format: Mono8
   width: 1440
   height: 1080
+  offset_x: -1
+  offset_y: -1
   exposure_us: 8000
   gain_db: -1
+  gamma: -1
+  frame_rate_enable: false
+  frame_rate: 30.0
   trigger: continuous
   buffer_count: 8
 

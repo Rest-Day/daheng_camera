@@ -85,6 +85,10 @@ cmake --build build
 | `camera.width` / `height` | `CameraConfig::width/height` | 设备节点 `Width` / `Height`（先清 `OffsetX/Y`） |
 | `camera.exposure_us` | `CameraConfig::exposure_us` | `ExposureAuto=Off` → `ExposureTime`（μs） |
 | `camera.gain_db` | `CameraConfig::gain_db` | `GainAuto=Off` → `Gain`（dB） |
+| `camera.gamma` | `CameraConfig::gamma` | 节点 `Gamma`（可选） |
+| `camera.offset_x` / `offset_y` | `CameraConfig::offset_x/offset_y` | 节点 `OffsetX` / `OffsetY`（`<0` = 设 ROI 时归零） |
+| `camera.frame_rate_enable` | `CameraConfig::frame_rate_enable` | 节点 `AcquisitionFrameRateEnable` |
+| `camera.frame_rate` | `CameraConfig::frame_rate` | 节点 `AcquisitionFrameRate`（fps，必须先把 enable 置 true） |
 | `camera.trigger` | `CameraConfig::software_trigger` | `TriggerMode` + `TriggerSource=Software` |
 | `camera.buffer_count` | `CameraConfig::buffer_count` | `GXSetAcqusitionBufferNumber` |
 | `capture.ring_capacity` | `CameraConfig::ring_capacity` | 采集线程内部队列（满丢最旧） |

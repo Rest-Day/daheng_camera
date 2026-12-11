@@ -69,6 +69,19 @@ bool toDouble(const std::string& s, double& out) {
     return true;
 }
 
+bool toBool(const std::string& s, bool& out) {
+    const std::string v = lower(trim(s));
+    if (v == "true" || v == "1" || v == "on" || v == "yes" || v == "enable" || v == "enabled") {
+        out = true;
+        return true;
+    }
+    if (v == "false" || v == "0" || v == "off" || v == "no" || v == "disable" || v == "disabled") {
+        out = false;
+        return true;
+    }
+    return false;
+}
+
 // 编辑距离，用于“未知键 -> 你是不是想写 X”
 size_t editDistance(const std::string& a, const std::string& b) {
     const size_t n = a.size(), m = b.size();
@@ -169,6 +182,55 @@ struct KeyTable {
                            "（可用 continuous / software、on / off）";
                 }
                 return false;
+            });
+        add({"camera.gamma"}, [](const std::string& v, AppConfig& c, std::string* err) {
+            double d = 0;
+            if (!toDouble(v, d)) {
+                if (err) *err = "camera.gamma 必须是数字（1.0 = 线性），当前: " + v;
+                return false;
+            }
+            c.camera.gamma = d;  // <0 表示不改动
+            return true;
+        });
+        add({"camera.offset_x", "camera.x"},
+            [](const std::string& v, AppConfig& c, std::string* err) {
+                long long n = 0;
+                if (!toLongLong(v, n)) {
+                    if (err) *err = "camera.offset_x 必须是整数，当前: " + v;
+                    return false;
+                }
+                c.camera.offset_x = (n < 0) ? -1 : static_cast<int>(n);  // <0 = 设 ROI 时归零
+                return true;
+            });
+        add({"camera.offset_y", "camera.y"},
+            [](const std::string& v, AppConfig& c, std::string* err) {
+                long long n = 0;
+                if (!toLongLong(v, n)) {
+                    if (err) *err = "camera.offset_y 必须是整数，当前: " + v;
+                    return false;
+                }
+                c.camera.offset_y = (n < 0) ? -1 : static_cast<int>(n);
+                return true;
+            });
+        add({"camera.frame_rate_enable", "camera.fps_enable"},
+            [](const std::string& v, AppConfig& c, std::string* err) {
+                bool b = false;
+                if (!toBool(v, b)) {
+                    if (err) *err = "camera.frame_rate_enable 必须是 true/false，当前: " + v;
+                    return false;
+                }
+                c.camera.frame_rate_enable = b;
+                return true;
+            });
+        add({"camera.frame_rate", "camera.fps"},
+            [](const std::string& v, AppConfig& c, std::string* err) {
+                double d = 0;
+                if (!toDouble(v, d) || d < 0) {
+                    if (err) *err = "camera.frame_rate 必须是非负数（fps），当前: " + v;
+                    return false;
+                }
+                c.camera.frame_rate = d;  // <=0 表示不改动
+                return true;
             });
         add({"camera.buffer_count", "camera.buffers"},
             [](const std::string& v, AppConfig& c, std::string* err) {
@@ -377,6 +439,15 @@ void printConfig(const AppConfig& cfg, const ConfigLoadInfo* info) {
                 (c.width > 0 && c.height > 0) ? "" : "  (0 = 沿用设备 ROI)");
     std::printf("  exposure_us   : %.1f%s\n", c.exposure_us, c.exposure_us < 0 ? "  (<0 = 不改动)" : "");
     std::printf("  gain_db       : %.1f%s\n", c.gain_db, c.gain_db < 0 ? "  (<0 = 不改动)" : "");
+    std::printf("  gamma         : %.2f%s\n", c.gamma, c.gamma < 0 ? "  (<0 = 不改动，1.0 = 线性)" : "");
+    std::printf("  offset_x/y    : %d / %d%s\n", c.offset_x, c.offset_y,
+                (c.offset_x < 0 || c.offset_y < 0) ? "  (<0 = 设 ROI 时归零)" : "");
+    if (c.frame_rate_enable) {
+        std::printf("  frame_rate    : 使能，%.2f fps%s\n", c.frame_rate,
+                    c.frame_rate <= 0 ? "  (<=0 只使能不赋值)" : "");
+    } else {
+        std::printf("  frame_rate    : 未使能（相机自行决定帧率）\n");
+    }
     std::printf("  trigger       : %s\n", c.software_trigger ? "software" : "continuous");
     std::printf("  buffer_count  : %d\n", c.buffer_count);
     std::printf("\n[capture]\n");
