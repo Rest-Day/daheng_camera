@@ -1,5 +1,4 @@
 #include <camera.h>
-enum class OutputWay {BGR, RBG, GRAY};
 
 GX_DEV_HANDLE handle_ = nullptr;
 

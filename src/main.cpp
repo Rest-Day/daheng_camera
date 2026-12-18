@@ -34,7 +34,7 @@ int main()
     auto use_cuda_cvt_ = config["use_cuda_cvt"].as<bool>(false);
     #endif
 
-    init(config, &h);
+    init(config, h);
 
     cv::Mat img;
     while(true)
